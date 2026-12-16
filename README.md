@@ -61,7 +61,7 @@ machine and in CI, with the same `/<agent>/...` paths as the prod load balancer:
 ```bash
 docker compose up -d --build                         # db + seed + 3 agents + gateway on :8080
 scripts/smoke_check.sh http://localhost:8080         # every agent answers /health
-uv run python -m evals.harness.run --agent client_service --target http://localhost:8080/client_service
+uv run --env-file .env python -m evals.harness.run --agent client_service --tag smoke --target http://localhost:8080/client_service
 SEED_ARGS=--large docker compose run --rm seed       # reseed with the large synthetic book
 docker compose down                                  # add -v to drop the database volume
 ```

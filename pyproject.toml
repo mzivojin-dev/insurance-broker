@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "agent-core",
     "ams-mcp-server",
+    "docreader",
     "guardrails",
     "client-service",
     "submission-intake",
@@ -41,6 +42,7 @@ members = ["packages/*", "agents/*"]
 [tool.uv.sources]
 agent-core = { workspace = true }
 ams-mcp-server = { workspace = true }
+docreader = { workspace = true }
 guardrails = { workspace = true }
 client-service = { workspace = true }
 submission-intake = { workspace = true }
@@ -55,7 +57,7 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
 known-first-party = [
-    "agent_core", "ams_mcp_server", "guardrails",
+    "agent_core", "ams_mcp_server", "docreader", "guardrails",
     "client_service", "submission_intake", "book_analyst", "evals", "data",
 ]
 

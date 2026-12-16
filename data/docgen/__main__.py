@@ -59,6 +59,6 @@ def render_pdf(submission: dict, out_dir: Path):
     (out_dir / f"{submission['submission_id']}.json").write_text(
         json.dumps(submission, indent=2)
     )
-
-for i in range(1, 101):
-    render_pdf(make_submission(i), Path("data/docs/synthetic_submissions"))
+if __name__ == "__main__":
+    for i in range(1, 101):
+        render_pdf(make_submission(i), Path("data/docs/synthetic_submissions"))

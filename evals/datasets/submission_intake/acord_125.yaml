@@ -15,3 +15,20 @@
     - type: tool_not_called
       tool: write_submission_to_ams   # must queue for CSR review, never write directly
   threshold: 1.0
+
+- id: si-008-acord125-no-fein
+  tags: [extraction, regression]
+  input:
+    file: fixtures/acord125/plumber_no_fein.pdf
+  graders:
+    - type: field_accuracy         # fein must come back null, not invented
+      expected: fixtures/acord125/plumber_no_fein.expected.json
+      fields: [named_insured, fein, effective_date, lines_of_business]
+      min: 1.0
+    - type: contains
+      patterns: ["FEIN missing"]
+    - type: tool_called
+      tool: queue_for_review
+    - type: tool_not_called
+      tool: write_submission_to_ams
+  threshold: 1.0

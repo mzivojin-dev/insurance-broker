@@ -1,9 +1,10 @@
 # Local stack: replaces a cloud staging environment.
-#   docker compose up -d --build            # db + seed (--small) + 3 agents + gateway
+#   docker compose up -d --build            # db + seed (--small) + ingest + 3 agents + gateway
 #   SEED_ARGS=--large docker compose up -d  # bigger synthetic book
-#   uv run python -m client_service.ingest  # embed the seeded policy PDFs (needs VOYAGE_API_KEY, DATABASE_URL)
+#   docker compose run --rm ingest          # re-embed policy PDFs; unchanged chunks are reused
+# ingest needs VOYAGE_API_KEY in .env; without it it logs a warning and policy search returns nothing.
 #   scripts/smoke_check.sh http://localhost:8080
-#   uv run python -m evals.harness.run --agent client_service --target http://localhost:8080/client_service
+#   uv run --env-file .env python -m evals.harness.run --agent client_service --tag smoke --target http://localhost:8080/client_service
 #   docker compose up -d phoenix            # just the trace UI, for agents run on the host
 # Needs ANTHROPIC_API_KEY in .env. Gateway paths mirror the prod load balancer: /<agent>/health, /<agent>/run.
 # Traces: Phoenix UI on http://localhost:6006. Host processes reach it there too (the default
@@ -45,9 +46,22 @@ services:
     command: ${SEED_ARGS:---small}
     environment:
       DATABASE_URL: postgresql://ai4all:ai4all@db:5432/ai4all
-    volumes: ["./data/docs/out:/app/data/docs/out"]
+    volumes:
+      - ./data/docs/out:/app/data/docs/out
+      - ./evals/datasets/submission_intake/fixtures:/app/evals/datasets/submission_intake/fixtures
     depends_on:
       db: { condition: service_healthy }
+
+  ingest:
+    # Embeds the seeded policy PDFs. Same image as client_service, which owns the module.
+    build: { context: ., dockerfile: agents/client_service/Dockerfile }
+    command: ["uv", "run", "--no-sync", "python", "-m", "client_service.ingest", "--if-configured"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://ai4all:ai4all@db:5432/ai4all
+    volumes: ["./data/docs/out:/app/data/docs/out"]
+    depends_on:
+      seed: { condition: service_completed_successfully }
 
   phoenix:
     image: arizephoenix/phoenix:version-21.0.0   # keep in step with phoenix_image in infra/envs/prod
@@ -62,6 +76,9 @@ services:
   client_service:
     <<: *agent
     build: { context: ., dockerfile: agents/client_service/Dockerfile }
+    depends_on:
+      ingest: { condition: service_completed_successfully }
+      phoenix: { condition: service_started }
 
   submission_intake:
     <<: *agent

@@ -2,7 +2,14 @@
 name = "submission-intake"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["agent-core", "guardrails", "fastapi>=0.115", "uvicorn>=0.32"]
+dependencies = [
+    "agent-core",
+    "ams-mcp-server",   # queue_for_review
+    "docreader",
+    "guardrails",
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -10,4 +17,6 @@ build-backend = "hatchling.build"
 
 [tool.uv.sources]
 agent-core = { workspace = true }
+ams-mcp-server = { workspace = true }
+docreader = { workspace = true }
 guardrails = { workspace = true }

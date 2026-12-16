@@ -11,6 +11,7 @@ import os
 
 import psycopg
 
+from data.docgen.fixtures import write_fixtures
 from data.docs.small_policies import write_small_policies
 from data.seed.generate import CARRIERS, generate
 
@@ -42,6 +43,11 @@ ALTER TABLE policy_chunks ADD COLUMN IF NOT EXISTS tsv tsvector
   GENERATED ALWAYS AS (to_tsvector('english', content)) STORED;
 CREATE INDEX IF NOT EXISTS policy_chunks_tsv ON policy_chunks USING gin (tsv);
 CREATE INDEX IF NOT EXISTS policy_chunks_vec ON policy_chunks USING hnsw (embedding vector_cosine_ops);
+-- ingest: page for citations; content_sha + embed_model so unchanged chunks are never re-embedded
+ALTER TABLE policy_chunks ADD COLUMN IF NOT EXISTS page int;
+ALTER TABLE policy_chunks ADD COLUMN IF NOT EXISTS content_sha text;
+ALTER TABLE policy_chunks ADD COLUMN IF NOT EXISTS embed_model text;
+CREATE INDEX IF NOT EXISTS policy_chunks_sha ON policy_chunks (content_sha);
 """
 
 SCHEMA += """
@@ -71,6 +77,12 @@ CREATE TABLE IF NOT EXISTS approvals (
 );
 CREATE TABLE IF NOT EXISTS submissions (
   submission_id text PRIMARY KEY, payload jsonb NOT NULL, created_at timestamptz DEFAULT now()
+);
+-- submission intake writes here only; a CSR approves (approvals) before create_submission
+CREATE TABLE IF NOT EXISTS review_queue (
+  submission_id text PRIMARY KEY, payload jsonb NOT NULL, issues jsonb NOT NULL,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  created_at timestamptz DEFAULT now()
 );"""
 
 
@@ -112,6 +124,7 @@ def main() -> None:
             # Use small dataset (no carrier assigned)
             clients, policies, claims = CLIENTS, [(*p, None) for p in POLICIES], []
             write_small_policies()   # their PDFs; embed with: python -m client_service.ingest
+        write_fixtures()             # submission_intake eval PDFs and their expected JSON
 
         conn.cursor().executemany(
             "INSERT INTO carriers VALUES (%s, %s) ON CONFLICT DO NOTHING", CARRIERS

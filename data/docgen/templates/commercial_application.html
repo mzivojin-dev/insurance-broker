@@ -37,10 +37,13 @@
   <table>
     <tr><th>Named Insured</th><td>{{ named_insured }}</td></tr>
     <tr><th>DBA</th><td>{{ dba }}</td></tr>
-    <tr><th>FEIN</th><td>{{ fein }}</td></tr>
+    <tr><th>FEIN</th><td>{{ fein or "" }}</td></tr>
     <tr><th>Business Description</th><td>{{ business_description }}</td></tr>
     <tr><th>Years in Business</th><td>{{ years_in_business }}</td></tr>
     <tr><th>Requested Effective Date</th><td>{{ effective_date }}</td></tr>
+    {% if lines_of_business %}
+    <tr><th>Lines of Business</th><td>{{ lines_of_business | join(", ") }}</td></tr>
+    {% endif %}
   </table>
 
   <div class="section">2. Locations and Property</div>

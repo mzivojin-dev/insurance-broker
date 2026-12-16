@@ -1,7 +1,9 @@
 # identity: the Cognito user pool for the client chat (episode 7).
 #
 # Long-lived on purpose. prod is destroyed daily (scripts/prod_down.sh); a pool destroyed with it
-# would lose every user and get new IDs each day. Apply this once, by hand, before prod reads it:
+# would lose every user and get new IDs each day. Apply this once, by hand, before prod reads it.
+# It lives in the mgmt account (905418105248), not prod: the prod SSO role is read-only.
+#   $env:AWS_PROFILE = "aws-insurance-mgmt"      # bash: export AWS_PROFILE=aws-insurance-mgmt
 #   cd infra/envs/identity
 #   terraform init -backend-config="bucket=ai4all-tf-state-$(aws sts get-caller-identity --query Account --output text)"
 #   terraform apply

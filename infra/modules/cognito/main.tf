@@ -63,3 +63,8 @@ resource "aws_cognito_user_pool_client" "web" {
     refresh_token = "days"
   }
 }
+
+resource "aws_cognito_user_group" "csr" {
+  name         = "csr"
+  user_pool_id = aws_cognito_user_pool.this.id
+}

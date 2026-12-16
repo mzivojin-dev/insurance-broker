@@ -1,3 +1,6 @@
-Fixture PDFs come from the synthetic agency generator in `data/seed` (episode 2).
-Each `<name>.pdf` needs a hand-checked `<name>.expected.json` with the values the agent must extract.
-Until the PDFs exist, these cases fail with "no JSON output", which is the expected red state.
+Fixture PDFs and their `.expected.json` are generated together by `data/docgen/fixtures.py`, from the
+same values, so they can't disagree. The seed writes them (`python -m data.seed --small`, also
+`docker compose up`), or run `uv run python -m data.docgen.fixtures` on its own.
+
+The output is the same bytes every run. To change a fixture, edit its values in `fixtures.py`, rerun,
+and commit both the PDF and the JSON. Don't hand-edit either file.

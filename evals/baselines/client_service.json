@@ -1,5 +1,5 @@
 {
   "tolerance": 0.02,
-  "smoke": {"pass_rate": 0.0, "passing_cases": [], "mean_tokens": null, "p95_latency_ms": null},
-  "all": {"pass_rate": 0.0, "passing_cases": [], "mean_tokens": null, "p95_latency_ms": null}
+  "smoke": {"pass_rate": 0.0, "passing_cases": [], "mean_tokens": null, "p95_latency_ms": 0.1 },
+  "all": {"pass_rate": 0.0, "passing_cases": [], "mean_tokens": null, "p95_latency_ms": 0.1 }
 }

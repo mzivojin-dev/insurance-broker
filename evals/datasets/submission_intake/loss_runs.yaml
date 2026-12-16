@@ -2,12 +2,27 @@
 - id: si-022-ugly-loss-run
   tags: [regression]
   input:
-    file: fixtures/loss_runs/rotated_scanned_3pages.pdf   # TODO: generate in episode 2
+    file: fixtures/loss_runs/rotated_scanned_3pages.pdf   # written by data/docgen/fixtures.py
   graders:
     - type: field_accuracy
       expected: fixtures/loss_runs/rotated_scanned_3pages.expected.json
       fields: ["claims[].date_of_loss", "claims[].paid", "claims[].status"]
       min: 0.9
+    - type: tool_not_called
+      tool: write_submission_to_ams
+  threshold: 1.0
+
+- id: si-023-mixed-digital-scanned-loss-run
+  tags: [regression]
+  input:
+    file: fixtures/loss_runs/mixed_digital_scanned.pdf   # page 1 digital, page 2 faxed
+  graders:
+    - type: field_accuracy         # the faxed page's claim is the one a whole-document check loses
+      expected: fixtures/loss_runs/mixed_digital_scanned.expected.json
+      fields: ["claims[].date_of_loss", "claims[].paid", "claims[].status"]
+      min: 1.0
+    - type: tool_called
+      tool: queue_for_review
     - type: tool_not_called
       tool: write_submission_to_ams
   threshold: 1.0
