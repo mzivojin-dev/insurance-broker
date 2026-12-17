@@ -1,0 +1,14 @@
+{
+  "claims": [
+    {
+      "date_of_loss": "2023-06-21",
+      "paid": 4800.0,
+      "status": "closed"
+    },
+    {
+      "date_of_loss": "2025-01-09",
+      "paid": 2150.75,
+      "status": "open"
+    }
+  ]
+}

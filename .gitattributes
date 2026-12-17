@@ -1,0 +1,3 @@
+# Shell scripts keep LF endings on every checkout. With CRLF, WSL and Linux read the
+# shebang as "bash<CR>" and fail with: env: 'bash\r': No such file or directory
+*.sh text eol=lf

@@ -1,0 +1,9 @@
+{
+  "named_insured": "Northside Plumbing Inc",
+  "fein": null,
+  "effective_date": "2027-02-15",
+  "lines_of_business": [
+    "general_liability",
+    "commercial_auto"
+  ]
+}
